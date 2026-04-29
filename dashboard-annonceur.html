@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EventSpace — Tableau de bord Annonceur</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">Event<span>Space</span></a>
+      <div class="nav-links">
+        <span class="user-badge">🏢 <span id="username-display">Mon Lieu</span></span>
+        <a href="#" onclick="logout()" class="btn-outline small">Déconnexion</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="dashboard">
+    <aside class="sidebar">
+      <ul class="sidebar-menu">
+        <li><a href="#" class="active" onclick="showSection('overview')">📊 Tableau de bord</a></li>
+        <li><a href="#" onclick="showSection('my-space')">🏛️ Mon lieu</a></li>
+        <li><a href="#" onclick="showSection('bookings')">📅 Réservations</a></li>
+        <li><a href="#" onclick="showSection('availability')">🗓️ Disponibilités</a></li>
+        <li><a href="#" onclick="showSection('profile')">⚙️ Profil</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <!-- SECTION OVERVIEW -->
+      <section id="section-overview" class="dash-section">
+        <h2>Vue d'ensemble</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-num" id="stat-bookings">0</div>
+            <div class="stat-label">Réservations ce mois</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="stat-revenue">0€</div>
+            <div class="stat-label">Revenus estimés</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="stat-views">0</div>
+            <div class="stat-label">Vues de l'annonce</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="stat-rating">—</div>
+            <div class="stat-label">Note moyenne</div>
+          </div>
+        </div>
+        <div class="recent-bookings">
+          <h3>Dernières demandes</h3>
+          <div id="recent-list"></div>
+        </div>
+      </section>
+
+      <!-- SECTION MON LIEU -->
+      <section id="section-my-space" class="dash-section hidden">
+        <h2>Mon lieu</h2>
+        <form class="space-form" onsubmit="saveSpace(event)">
+          <div class="form-row">
+            <div class="form-group"><label>Nom du lieu</label><input type="text" id="sp-name" placeholder="Le Grand Loft" required></div>
+            <div class="form-group"><label>Type</label>
+              <select id="sp-type">
+                <option value="salle">Salle de réception</option>
+                <option value="loft">Loft</option>
+                <option value="jardin">Jardin</option>
+                <option value="rooftop">Rooftop</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Adresse</label><input type="text" id="sp-address" placeholder="12 rue des Lilas, Paris" required></div>
+            <div class="form-group"><label>Capacité max.</label><input type="number" id="sp-capacity" placeholder="50" min="1" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Prix / heure (€)</label><input type="number" id="sp-price" placeholder="120" min="1" required></div>
+            <div class="form-group"><label>Superficie (m²)</label><input type="number" id="sp-area" placeholder="150"></div>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="sp-desc" placeholder="Décrivez votre lieu : ambiance, équipements, règles..." rows="4"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Équipements</label>
+            <div class="checkbox-group">
+              <label><input type="checkbox" value="wifi"> WiFi</label>
+              <label><input type="checkbox" value="parking"> Parking</label>
+              <label><input type="checkbox" value="sono"> Sono / Vidéo</label>
+              <label><input type="checkbox" value="cuisine"> Cuisine</label>
+              <label><input type="checkbox" value="bar"> Bar</label>
+              <label><input type="checkbox" value="climatisation"> Climatisation</label>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <label>Lieu actif (visible pour les particuliers)</label>
+            <div class="toggle" id="toggle-active" onclick="toggleActive()"><div class="toggle-knob"></div></div>
+          </div>
+          <button type="submit" class="btn-primary">Sauvegarder le lieu</button>
+        </form>
+      </section>
+
+      <!-- SECTION RESERVATIONS -->
+      <section id="section-bookings" class="dash-section hidden">
+        <h2>Réservations</h2>
+        <div class="booking-filters">
+          <button class="filter-btn active" onclick="filterBookings('all', this)">Toutes</button>
+          <button class="filter-btn" onclick="filterBookings('pending', this)">En attente</button>
+          <button class="filter-btn" onclick="filterBookings('confirmed', this)">Confirmées</button>
+          <button class="filter-btn" onclick="filterBookings('refused', this)">Refusées</button>
+        </div>
+        <div id="bookings-list"></div>
+      </section>
+
+      <!-- SECTION DISPONIBILITÉS -->
+      <section id="section-availability" class="dash-section hidden">
+        <h2>Gérer les disponibilités</h2>
+        <div class="availability-grid" id="calendar-grid"></div>
+        <div class="avail-legend">
+          <span class="avail-dot available"></span> Disponible
+          <span class="avail-dot unavailable"></span> Indisponible
+          <span class="avail-dot booked"></span> Réservé
+        </div>
+      </section>
+
+      <!-- SECTION PROFIL -->
+      <section id="section-profile" class="dash-section hidden">
+        <h2>Profil Annonceur</h2>
+        <div class="profile-card">
+          <div class="profile-avatar">🏢</div>
+          <div class="form-group"><label>Nom de l'établissement</label><input type="text" value="Mon Lieu Demo"></div>
+          <div class="form-group"><label>Email professionnel</label><input type="email" value="annonceur@demo.com"></div>
+          <div class="form-group"><label>Téléphone</label><input type="tel" placeholder="06 00 00 00 00"></div>
+          <div class="form-group"><label>Site web</label><input type="url" placeholder="https://votrelieu.com"></div>
+          <button class="btn-primary">Sauvegarder</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
